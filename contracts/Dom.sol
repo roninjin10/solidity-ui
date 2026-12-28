@@ -2,10 +2,13 @@
 pragma solidity ^0.8.0;
 
 interface IElement {
-    function setInnerHTML(string memory html) external;
-    function appendChild(address element) external;
-    function removeChild(address element) external;
-    function setAttribute(string memory name, string memory value) external;
+    // Return data lets Solidity call precompiles that have no deployed bytecode.
+    function setTextContent(string memory text) external returns (bool);
+    function setValue(string memory text) external returns (bool);
+    function setInnerHTML(string memory html) external returns (bool);
+    function appendChild(address element) external returns (bool);
+    function removeChild(address element) external returns (bool);
+    function setAttribute(string memory name, string memory value) external returns (bool);
     function value() external view returns (string memory);
 }
 

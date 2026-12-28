@@ -52,7 +52,7 @@ export const createDocumentPrecompile = <
 	client,
 }: { address?: TAddress; client: Client<TevmTransport> }) => {
 	const addressToElement = new Map<Address, HTMLElement>();
-	const elementToAddress = new Map<HTMLElement, Address>();
+	const elementToAddress = new WeakMap<HTMLElement, Address>();
 
 	addressToElement.set(emptyElementId, emptyElement);
 	elementToAddress.set(emptyElement, emptyElementId);
@@ -67,13 +67,12 @@ export const createDocumentPrecompile = <
 				element,
 			}).precompile(),
 		);
-		console.log("element added to chain", id, element);
 		addressToElement.set(id, element);
 		elementToAddress.set(element, id);
 		return id;
 	};
 
-	return definePrecompile({
+	const documentPrecompile = definePrecompile({
 		contract: IDocument.withAddress(address ?? DEFAULT_ADDRESS),
 		call: defineCall(IDocument.abi, {
 			getElementById: async ({ args }) => {
@@ -94,10 +93,8 @@ export const createDocumentPrecompile = <
 			querySelector: async ({ args }) => {
 				const element =
 					(document.querySelector(args[0]) as HTMLElement) ?? emptyElement;
-				console.log("querySelector", args[0], element);
 				const address =
 					elementToAddress.get(element) ?? (await addElementToChain(element));
-				console.log("returning address", address);
 				return {
 					returnValue: address,
 					executionGasUsed: 0n,
@@ -105,4 +102,5 @@ export const createDocumentPrecompile = <
 			},
 		}),
 	});
+	return { documentPrecompile, elementToAddress };
 };

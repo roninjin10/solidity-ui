@@ -11,40 +11,35 @@ contract ToDoApp {
     }
 
     function run() public {
-        // Grab body element and initialize the HTML
-        address body = document.querySelector("body");
-        string memory htmlString = string(abi.encodePacked(
-            "<h1>Simple To-Do List</h1>",
-            "<input type='text' id='new-task' placeholder='Add a new task'>",
-            "<button onclick='addTask()'>Add</button>",
+        IElement(document.getElementById("app")).setInnerHTML(
+            "<h1>Simple To-Do List</h1>"
+            "<form id='task-form'>"
+            "<label for='new-task'>New task</label> "
+            "<input type='text' id='new-task' required> "
+            "<button type='submit'>Add</button>"
+            "</form>"
             "<ul id='task-list'></ul>"
-        ));
-        IElement(body).setInnerHTML(htmlString);
+            "<p id='task-error' role='alert'></p>"
+        );
     }
 
     function addTask() public {
-        // Get the input element and its value
-        address inputElement = document.getElementById("new-task");
-        string memory taskText = IElement(inputElement).value();
+        IElement input = IElement(document.getElementById("new-task"));
+        string memory taskText = input.value();
+        if (bytes(taskText).length == 0) return;
 
-        if (bytes(taskText).length > 0) {
-            // Create a new list item element
-            address liElement = document.createElement("li");
-            IElement(liElement).setInnerHTML(taskText);
-            IElement(liElement).setAttribute("onclick", "removeTask(this)");
- e 
-            // Append the list item to the unordered list
-            address ulElement = document.getElementById("task-list");
-            IElement(ulElement).appendChild(liElement);
-
-            // Clear the input field
-            IElement(inputElement).setAttribute("value", "");
-        }
+        IElement item = IElement(document.createElement("li"));
+        item.setTextContent(string(abi.encodePacked(taskText, " ")));
+        IElement button = IElement(document.createElement("button"));
+        button.setAttribute("type", "button");
+        button.setAttribute("aria-label", string(abi.encodePacked("Remove ", taskText)));
+        button.setTextContent("Remove");
+        item.appendChild(address(button));
+        IElement(document.getElementById("task-list")).appendChild(address(item));
+        input.setValue("");
     }
 
     function removeTask(address liElement) public {
-        address ulElement = document.getElementById("task-list");
-        IElement(ulElement).removeChild(liElement);
+        IElement(document.getElementById("task-list")).removeChild(liElement);
     }
 }
-

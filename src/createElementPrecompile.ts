@@ -17,19 +17,26 @@ export const createElementPrecompile = <TAddress extends Address>({
 		contract: IElement.withAddress(address),
 		call: defineCall(IElement.abi, {
 			setInnerHTML: async ({ args }) => {
-				console.log("setInnerHTML", args[0]);
 				element.innerHTML = args[0];
 				return {
 					executionGasUsed: 0n,
-					returnValue: undefined,
+					returnValue: true,
 				};
 			},
+			setTextContent: async ({ args }) => {
+				element.textContent = args[0];
+				return { executionGasUsed: 0n, returnValue: true };
+			},
+			setValue: async ({ args }) => {
+				(element as HTMLInputElement).value = args[0];
+				return { executionGasUsed: 0n, returnValue: true };
+			},
 			appendChild: async ({ args }) => {
-				const child = addressToElement.get(args[0]);
+				const child = addressToElement.get(args[0].toLowerCase() as Address);
 				if (!child) {
 					return {
 						executionGasUsed: 0n,
-						returnValue: undefined,
+						returnValue: false,
 						error: new InvalidAddressError(
 							`No dom element contract found at address ${args[0]}`,
 						),
@@ -38,15 +45,15 @@ export const createElementPrecompile = <TAddress extends Address>({
 				element.appendChild(child);
 				return {
 					executionGasUsed: 0n,
-					returnValue: undefined,
+					returnValue: true,
 				};
 			},
 			removeChild: async ({ args }) => {
-				const child = addressToElement.get(args[0]);
+				const child = addressToElement.get(args[0].toLowerCase() as Address);
 				if (!child) {
 					return {
 						executionGasUsed: 0n,
-						returnValue: undefined,
+						returnValue: false,
 						error: new InvalidAddressError(
 							`No dom element contract found at address ${args[0]}`,
 						),
@@ -55,14 +62,14 @@ export const createElementPrecompile = <TAddress extends Address>({
 				element.removeChild(child);
 				return {
 					executionGasUsed: 0n,
-					returnValue: undefined,
+					returnValue: true,
 				};
 			},
 			setAttribute: async ({ args }) => {
 				element.setAttribute(args[0], args[1]);
 				return {
 					executionGasUsed: 0n,
-					returnValue: undefined,
+					returnValue: true,
 				};
 			},
 			value: async () => {
